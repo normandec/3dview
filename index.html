@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080d12" />
-    <meta name="description" content="Sfera samodejno sestavi fotografije in videe v povezan 3D svet, po katerem se lahko sprehajaš." />
-    <title>Sfera — tvoj medijski prostor</title>
+    <meta name="description" content="Sfera iz prekrivajočih se posnetkov oceni položaje kamer ter izračuna 3D oblak točk in grobo mrežo." />
+    <title>Sfera — 3D rekonstrukcija prostora</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   </head>
   <body>
@@ -32,12 +32,16 @@
 
           <div class="world-status" aria-live="polite">
             <span class="status-dot"></span>
-            <span id="status-label">POVEZAN SVET JE PRIPRAVLJEN</span>
+            <span id="status-label">PRIPRAVLJENO NA REKONSTRUKCIJO</span>
           </div>
 
           <div class="topbar-actions">
             <button id="reset-view" class="icon-button" type="button" title="Ponastavi pogled" aria-label="Ponastavi pogled">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.4 11.5a7.7 7.7 0 1 1 .9 4.1M4.4 5.5v6h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l2.7 1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="export-ply" class="button button-secondary export-button" type="button" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 18v2h14v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Izvozi PLY</span>
             </button>
             <button id="header-upload" class="button button-primary header-upload" type="button">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -48,9 +52,10 @@
 
         <main class="main-ui">
           <section class="welcome-card" aria-labelledby="hero-title">
-            <div class="eyebrow"><span class="eyebrow-line"></span><span>IZ SPOMINOV V PROSTOR</span></div>
-            <h1 id="hero-title">Tvoji mediji.<br /><span>En povezan svet.</span></h1>
-            <p class="hero-copy">Sfera iz fotografij in videov samodejno sestavi neprekinjen 3D svet. Njihove barve in svetlost oblikujejo teksturirane, rahlo reliefne stene.</p>
+            <div class="eyebrow"><span class="eyebrow-line"></span><span>VEČPOGLEDNA FOTOGRAMETRIJA</span></div>
+            <h1 id="hero-title">Resničen prostor.<br /><span>Iz posnetkov.</span></h1>
+            <p class="hero-copy">Iz skupnih značilnih točk in ocenjenih položajev kamer izračunam redke 3D-točke ter grobo površinsko mrežo. Merilo ni metrično.</p>
+            <div class="capture-note"><span class="capture-note-icon" aria-hidden="true">⌖</span><span><strong>Za dober rezultat:</strong> 10+ prekrivajočih se pogledov istega mirujočega prostora. Med snemanjem se premikaj okoli prizora, ne le obračaj na mestu.</span></div>
 
             <button id="dropzone" class="dropzone" type="button" aria-label="Izberi fotografije ali videe oziroma jih spusti sem">
               <span class="drop-icon" aria-hidden="true">
@@ -64,29 +69,29 @@
             </button>
 
             <div class="format-row">
-              <span class="format-label">FOTOGRAFIJE IN VIDEO</span>
+              <span class="format-label">VSEBINA</span>
               <span class="format-types">JPG · PNG · MP4 · MOV</span>
             </div>
 
             <div class="card-bottom">
               <div class="privacy-note"><span class="lock-icon" aria-hidden="true">⌑</span><span>Datoteke ostanejo v tvojem brskalniku.</span></div>
-              <div id="media-count" class="media-count" aria-live="polite">DEMO PROSTOR <span class="count-separator">/</span> <b>06</b></div>
+              <div id="media-count" class="media-count" aria-live="polite">POSNETKI <span class="count-separator">/</span> <b>00</b></div>
             </div>
           </section>
         </main>
 
         <aside id="inspector" class="inspector" aria-live="polite" aria-hidden="true">
-          <div class="inspector-topline"><span>VPLETENO V POVEZAN SVET</span><button id="close-inspector" type="button" class="inspector-close" aria-label="Zapri podrobnosti">×</button></div>
+          <div class="inspector-topline"><span>KAMERA / IZBRANI POGLED</span><button id="close-inspector" type="button" class="inspector-close" aria-label="Zapri podrobnosti">×</button></div>
           <div id="inspector-preview" class="inspector-preview"></div>
           <p id="inspector-kind" class="inspector-kind"></p>
           <h2 id="inspector-name" class="inspector-name"></h2>
           <p id="inspector-detail" class="inspector-detail"></p>
           <div class="inspector-rule"></div>
-          <p class="inspector-hint"><span class="hint-dot"></span> Medij je vgrajen v skupen prostor.</p>
+          <p class="inspector-hint"><span class="hint-dot"></span> Kamera je vključena v rekonstrukcijo.</p>
         </aside>
 
         <footer class="bottom-ui">
-          <div class="world-readout"><span class="readout-dot"></span><span id="world-readout">DEMO SVET</span><span class="readout-separator">·</span><span id="position-readout">0, 0, 0</span></div>
+          <div class="world-readout"><span class="readout-dot"></span><span id="world-readout">ČAKA NA POSNETKE</span><span class="readout-separator">·</span><span id="position-readout">0, 0, 0</span></div>
           <div class="movement-hint" aria-label="Kontrole za premikanje">
             <span class="hint-item"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span class="hint-label">premik</span></span>
             <span class="hint-divider hint-desktop-only"></span>
@@ -101,11 +106,11 @@
       </div>
 
       <div id="drag-overlay" class="drag-overlay" aria-hidden="true">
-        <div class="drag-overlay-card"><span class="drag-orbit" aria-hidden="true">✳</span><strong>Spusti v svoj svet</strong><span>Fotografije in videi bodo postali del prostora.</span></div>
+        <div class="drag-overlay-card"><span class="drag-orbit" aria-hidden="true">✳</span><strong>Spusti posnetke prostora</strong><span>Za rekonstrukcijo potrebujem prekrivajoče se poglede istega kraja.</span></div>
       </div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <div id="processing" class="processing" aria-live="polite" aria-hidden="true">
-        <span class="processing-spinner" aria-hidden="true"></span><span id="processing-label">Sestavljam tvoj prostor …</span>
+        <span class="processing-spinner" aria-hidden="true"></span><span id="processing-label">Računam 3D rekonstrukcijo …</span>
       </div>
       <input id="file-input" type="file" accept="image/*,video/*" multiple hidden />
     </div>
