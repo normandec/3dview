@@ -156,15 +156,39 @@ function enforceEssential(matrix) {
   return multiply(multiply(u, [[average, 0, 0], [0, average, 0], [0, 0, 0]]), transpose(v));
 }
 
+function normalizeImagePoints(points, xKey, yKey) {
+  const centerX = points.reduce((sum, point) => sum + point[xKey], 0) / points.length;
+  const centerY = points.reduce((sum, point) => sum + point[yKey], 0) / points.length;
+  const meanDistance = points.reduce((sum, point) => sum + Math.hypot(point[xKey] - centerX, point[yKey] - centerY), 0) / points.length;
+  if (meanDistance < 1e-9) return null;
+  const scale = Math.SQRT2 / meanDistance;
+  return {
+    points: points.map((point) => ({
+      x: (point[xKey] - centerX) * scale,
+      y: (point[yKey] - centerY) * scale,
+    })),
+    transform: [[scale, 0, -scale * centerX], [0, scale, -scale * centerY], [0, 0, 1]],
+  };
+}
+
 function estimateEssential(points) {
   if (points.length < 8) return null;
-  const rows = points.map(({ x1, y1, x2, y2 }) => [
-    x2 * x1, x2 * y1, x2,
-    y2 * x1, y2 * y1, y2,
-    x1, y1, 1,
-  ]);
+  const first = normalizeImagePoints(points, 'x1', 'y1');
+  const second = normalizeImagePoints(points, 'x2', 'y2');
+  if (!first || !second) return null;
+  const rows = points.map((_, index) => {
+    const point1 = first.points[index];
+    const point2 = second.points[index];
+    return [
+      point2.x * point1.x, point2.x * point1.y, point2.x,
+      point2.y * point1.x, point2.y * point1.y, point2.y,
+      point1.x, point1.y, 1,
+    ];
+  });
   const vector = smallestRightSingularVector(rows, 9);
-  return enforceEssential([vector.slice(0, 3), vector.slice(3, 6), vector.slice(6, 9)]);
+  const normalizedEssential = [vector.slice(0, 3), vector.slice(3, 6), vector.slice(6, 9)];
+  const essential = multiply(multiply(transpose(second.transform), normalizedEssential), first.transform);
+  return enforceEssential(essential);
 }
 
 function sampsonError(essential, point) {
@@ -289,12 +313,11 @@ function composePose(basePose, relativeRotation, relativeTranslation) {
   };
 }
 
-function matchPair(cv, matcher, first, second) {
-  if (!first.descriptors.rows || !second.descriptors.rows) return null;
+function ratioMatchMap(cv, matcher, query, train) {
   const vector = new cv.DMatchVectorVector();
   try {
-    matcher.knnMatch(first.descriptors, second.descriptors, vector, 2);
-    const matches = [];
+    matcher.knnMatch(query, train, vector, 2);
+    const matches = new Map();
     for (let index = 0; index < vector.size(); index += 1) {
       const neighbours = vector.get(index);
       if (neighbours.size() < 2) {
@@ -309,32 +332,44 @@ function matchPair(cv, matcher, first, second) {
         distance: best.distance,
         runnerUpDistance: runnerUp.distance,
       };
-      best.delete?.();
-      runnerUp.delete?.();
       neighbours.delete();
-      if (candidate.distance >= candidate.runnerUpDistance * 0.88 || candidate.distance > 112) continue;
-      const keypoint1 = first.keypoints[candidate.queryIdx];
-      const keypoint2 = second.keypoints[candidate.trainIdx];
-      if (!keypoint1 || !keypoint2) continue;
-      const pixel1 = keypoint1.pt;
-      const pixel2 = keypoint2.pt;
-      matches.push({
-        x1: (pixel1.x - CX) / FOCAL,
-        y1: (pixel1.y - CY) / FOCAL,
-        x2: (pixel2.x - CX) / FOCAL,
-        y2: (pixel2.y - CY) / FOCAL,
-        px1: pixel1.x,
-        py1: pixel1.y,
-        px2: pixel2.x,
-        py2: pixel2.y,
-        distance: candidate.distance,
-      });
+      if (candidate.distance < candidate.runnerUpDistance * 0.84 && candidate.distance <= 104) {
+        matches.set(candidate.queryIdx, candidate);
+      }
     }
-    matches.sort((a, b) => a.distance - b.distance);
-    return matches.length > 600 ? matches.slice(0, 600) : matches;
+    return matches;
   } finally {
     vector.delete();
   }
+}
+
+function matchPair(cv, matcher, first, second) {
+  if (!first.descriptors.rows || !second.descriptors.rows) return null;
+  const forward = ratioMatchMap(cv, matcher, first.descriptors, second.descriptors);
+  const reverse = ratioMatchMap(cv, matcher, second.descriptors, first.descriptors);
+  const matches = [];
+  for (const candidate of forward.values()) {
+    const backMatch = reverse.get(candidate.trainIdx);
+    if (!backMatch || backMatch.trainIdx !== candidate.queryIdx) continue;
+    const keypoint1 = first.keypoints[candidate.queryIdx];
+    const keypoint2 = second.keypoints[candidate.trainIdx];
+    if (!keypoint1 || !keypoint2) continue;
+    const pixel1 = keypoint1.pt;
+    const pixel2 = keypoint2.pt;
+    matches.push({
+      x1: (pixel1.x - CX) / FOCAL,
+      y1: (pixel1.y - CY) / FOCAL,
+      x2: (pixel2.x - CX) / FOCAL,
+      y2: (pixel2.y - CY) / FOCAL,
+      px1: pixel1.x,
+      py1: pixel1.y,
+      px2: pixel2.x,
+      py2: pixel2.y,
+      distance: candidate.distance,
+    });
+  }
+  matches.sort((a, b) => a.distance - b.distance);
+  return matches.length > 600 ? matches.slice(0, 600) : matches;
 }
 
 function estimatePair(cv, matcher, frames, firstIndex, secondIndex, seed) {

@@ -2,7 +2,7 @@
 
 Sfera v brskalniku iz prekrivajočih se fotografij in izbranih video-kadrov izračuna **redko geometrijsko rekonstrukcijo** prostora. OpenCV ORB poišče značilne točke, ujemanja povežejo poglede, RANSAC oceni esencialno matriko in relativno pozo kamer, triangulacija izračuna 3D-točke, lokalna Delaunayjeva triangulacija pa izdela grobo barvno površinsko mrežo. Prikaz vsebuje tudi ocenjene položaje kamer.
 
-Datoteke se dekodirajo in obdelujejo lokalno v brskalniku; aplikacija jih ne nalaga na strežnik. Gumb **Izvozi PLY** shrani izračunani oblak točk in ploskve.
+Datoteke se dekodirajo in obdelujejo lokalno v brskalniku; aplikacija jih ne nalaga na strežnik. Prikaz se privzeto odpre kot oblak točk; približno mrežo lahko vklopiš v orodni vrstici. Gumb **Izvozi PLY** shrani oblak točk in izračunane ploskve.
 
 ## Uporaba
 
