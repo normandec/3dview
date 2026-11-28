@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080d12" />
-    <meta name="description" content="Sfera spremeni tvoje fotografije in videe v prostor, po katerem se lahko sprehodiš." />
+    <meta name="description" content="Sfera samodejno sestavi fotografije in videe v povezan 3D svet, po katerem se lahko sprehajaš." />
     <title>Sfera — tvoj medijski prostor</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   </head>
@@ -32,7 +32,7 @@
 
           <div class="world-status" aria-live="polite">
             <span class="status-dot"></span>
-            <span id="status-label">PROSTOR JE PRIPRAVLJEN</span>
+            <span id="status-label">POVEZAN SVET JE PRIPRAVLJEN</span>
           </div>
 
           <div class="topbar-actions">
@@ -49,8 +49,8 @@
         <main class="main-ui">
           <section class="welcome-card" aria-labelledby="hero-title">
             <div class="eyebrow"><span class="eyebrow-line"></span><span>IZ SPOMINOV V PROSTOR</span></div>
-            <h1 id="hero-title">Tvoj svet.<br /><span>Nov pogled.</span></h1>
-            <p class="hero-copy">Združi fotografije in videe v živo 3D okolje. Vstopi vanj, obrni se in razišči vsak kotiček.</p>
+            <h1 id="hero-title">Tvoji mediji.<br /><span>En povezan svet.</span></h1>
+            <p class="hero-copy">Sfera iz fotografij in videov samodejno sestavi neprekinjen 3D svet. Njihove barve in svetlost oblikujejo teksturirane, rahlo reliefne stene.</p>
 
             <button id="dropzone" class="dropzone" type="button" aria-label="Izberi fotografije ali videe oziroma jih spusti sem">
               <span class="drop-icon" aria-hidden="true">
@@ -76,13 +76,13 @@
         </main>
 
         <aside id="inspector" class="inspector" aria-live="polite" aria-hidden="true">
-          <div class="inspector-topline"><span>SPOMIN V PROSTORU</span><button id="close-inspector" type="button" class="inspector-close" aria-label="Zapri podrobnosti">×</button></div>
+          <div class="inspector-topline"><span>VPLETENO V POVEZAN SVET</span><button id="close-inspector" type="button" class="inspector-close" aria-label="Zapri podrobnosti">×</button></div>
           <div id="inspector-preview" class="inspector-preview"></div>
           <p id="inspector-kind" class="inspector-kind"></p>
           <h2 id="inspector-name" class="inspector-name"></h2>
           <p id="inspector-detail" class="inspector-detail"></p>
           <div class="inspector-rule"></div>
-          <p class="inspector-hint"><span class="hint-dot"></span> Medij je del tvojega 3D prostora.</p>
+          <p class="inspector-hint"><span class="hint-dot"></span> Medij je vgrajen v skupen prostor.</p>
         </aside>
 
         <footer class="bottom-ui">

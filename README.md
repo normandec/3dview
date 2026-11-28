@@ -1,6 +1,8 @@
-# Sfera — Spatial Studio
+# Sfera — povezani 3D svet
 
-Sfera je majhen, samostojen spletni prototip za raziskovanje fotografij in videov v interaktivnem 3D prostoru. Datoteke se obdelujejo lokalno v brskalniku in se ne nalagajo na strežnik.
+Sfera je spletni prototip, ki iz naloženih fotografij in videov samodejno sestavi eno neprekinjeno, zavito 3D okolje. Mediji zaporedno oblečejo skupno tunelsko površino; svetlost slike ali prvega video-kadra ustvari plitek relief, videi pa se nato predvajajo kot žive teksture. Razširjeni odseki, povezovalni loki in svetlobne vodilne črte sestavijo prehoden prostor — ne zbirke lebdečih kartic.
+
+Datoteke se obdelujejo lokalno v brskalniku in se ne nalagajo na strežnik. Relief je proceduralna ocena iz svetlosti, ne fotogrametrična ali nevronska rekonstrukcija prave globine prizora.
 
 ## Zaženi lokalno
 
@@ -18,14 +20,12 @@ npm run preview
 
 ## Uporaba
 
-- Povleci slike ali videe na stran ali uporabi **Dodaj medije**.
-- Datoteke se razporedijo po prostorski spirali; fotografije in videi ostanejo pomešani.
-- Povleci miško po praznem prostoru za obračanje pogleda, klikni medij za podrobnosti.
-- `W A S D` premika, `Q / E` dviguje in spušča, kolesce pa premika globlje v prostor.
-- Gumb za ponastavitev vrne pogled na začetek. Demonstracijski prostor se zamenja ob prvem uvozu.
-
-Sfera ustvari prostorsko, navigabilno predstavitev iz 2D medijev (ne izvaja fotogrametrije ali generiranja volumetričnih 3D modelov).
+- Povleci fotografije in videe na stran ali uporabi **Dodaj medije**.
+- Sfera jih v vrstnem redu uvoza samodejno združi v en povezan, zavit 3D svet.
+- Povleci miško po pogledu za obračanje; klik na steno pokaže pripadajoči medij.
+- `W A S D` premika, `Q / E` dviguje in spušča, kolesce pa te pomika naprej ali nazaj.
+- Gumb za ponastavitev te vrne na začetek. Demonstracijski svet se zamenja ob prvem uvozu.
 
 ## Objavljanje
 
-GitHub Actions workflow v `.github/workflows/deploy.yml` zgradi stran in jo objavi na GitHub Pages ob potisku na `main` ali na aktivno vejo. V nastavitvah repozitorija mora biti **Pages → Build and deployment → Source** nastavljen na **GitHub Actions**.
+GitHub Actions workflow v `.github/workflows/deploy.yml` zgradi stran in jo objavi na GitHub Pages ob potisku na `main`. Vir GitHub Pages je nastavljen na **GitHub Actions**.
