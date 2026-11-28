@@ -49,6 +49,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-
 .button-secondary { min-height: 40px; padding: 0 13px; border: 1px solid rgba(190, 228, 221, .22); border-radius: 7px; color: #c4d8d3; background: rgba(14, 27, 32, .62); font-size: 11px; font-weight: 600; }
 .button-secondary:hover { border-color: rgba(167, 255, 228, .48); color: var(--mint); background: rgba(26, 47, 51, .82); }
 .button-secondary svg { width: 16px; height: 16px; }
+.surface-toggle[aria-pressed="true"] { border-color: rgba(167, 255, 228, .46); color: var(--mint); background: rgba(47, 88, 83, .56); }
 button[hidden] { display: none !important; }
 
 .main-ui { position: absolute; inset: 94px 0 76px; pointer-events: none; }
@@ -151,8 +152,8 @@ h1 span { color: var(--mint); font-weight: 500; }
   .icon-button { width: 36px; height: 36px; }
   .button-primary { min-height: 38px; padding: 0 12px; font-size: 11px; }
   .button-secondary { min-height: 36px; padding: 0 10px; }
-  .export-button span { display: none; }
-  .export-button { width: 36px; padding: 0; }
+  .export-button span, .surface-toggle span { display: none; }
+  .export-button, .surface-toggle { width: 36px; padding: 0; }
   .main-ui { inset: 73px 0 60px; }
   .welcome-card { top: auto; left: 18px; right: 18px; bottom: 72px; transform: none; width: auto; padding: 20px 21px 17px; border-radius: 11px; background: linear-gradient(145deg, rgba(12, 23, 28, .92), rgba(8, 16, 21, .82)); }
   .welcome-card::before { left: 21px; }

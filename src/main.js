@@ -19,6 +19,8 @@ const worldReadout = document.querySelector('#world-readout');
 const positionReadout = document.querySelector('#position-readout');
 const compassNeedle = document.querySelector('#compass-needle');
 const exportButton = document.querySelector('#export-ply');
+const surfaceToggleButton = document.querySelector('#toggle-surface');
+const surfaceToggleLabel = document.querySelector('#surface-toggle-label');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080d12);
@@ -44,6 +46,8 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const movementKeys = new Set();
 let sceneGroup = null;
+let surfaceMesh = null;
+let surfaceVisible = false;
 let atmosphere = null;
 let selectedFiles = [];
 let currentFrames = [];
@@ -72,7 +76,7 @@ function seededRandom(seed) {
 
 function buildAtmosphere() {
   const random = seededRandom(18);
-  const count = 1750;
+  const count = 650;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const palette = [new THREE.Color(0x8ddacb), new THREE.Color(0xb7c9e6), new THREE.Color(0xf0c8a6)];
@@ -93,7 +97,7 @@ function buildAtmosphere() {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const stars = new THREE.Points(geometry, new THREE.PointsMaterial({
-    size: 0.075, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.68, depthWrite: false,
+    size: 0.06, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.36, depthWrite: false,
   }));
   scene.add(stars);
   return { stars };
@@ -116,6 +120,12 @@ function disposeGroup(group) {
 function makePlaceholder() {
   disposeGroup(sceneGroup);
   cameraMarkers = [];
+  surfaceMesh = null;
+  surfaceVisible = false;
+  surfaceToggleButton.hidden = true;
+  surfaceToggleButton.setAttribute('aria-pressed', 'false');
+  surfaceToggleButton.setAttribute('aria-label', 'Pokaži grobo mrežo');
+  surfaceToggleLabel.textContent = 'Pokaži mrežo';
   sceneGroup = new THREE.Group();
 
   const volume = new THREE.LineSegments(
@@ -223,7 +233,7 @@ function fitAndDrawResult(result, frames) {
   cloudGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   cloudGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const cloud = new THREE.Points(cloudGeometry, new THREE.PointsMaterial({
-    size: 0.045, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.94, toneMapped: false,
+    size: 0.055, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.98, toneMapped: false,
   }));
   sceneGroup.add(cloud);
 
@@ -233,32 +243,34 @@ function fitAndDrawResult(result, frames) {
     meshGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     meshGeometry.setIndex(result.faces.flat());
     meshGeometry.computeVertexNormals();
-    const surface = new THREE.Mesh(meshGeometry, new THREE.MeshStandardMaterial({
+    surfaceMesh = new THREE.Mesh(meshGeometry, new THREE.MeshBasicMaterial({
       color: 0xffffff,
       vertexColors: true,
       side: THREE.DoubleSide,
-      roughness: 0.92,
-      metalness: 0.02,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.24,
+      depthWrite: false,
+      toneMapped: false,
     }));
-    sceneGroup.add(surface);
+    surfaceMesh.visible = surfaceVisible;
+    sceneGroup.add(surfaceMesh);
   }
 
   const cameraPositions = result.cameras.map((capture) => cvPointToThree(capture.center, center, scale));
   if (cameraPositions.length > 1) {
     const route = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(cameraPositions),
-      new THREE.LineBasicMaterial({ color: 0x9affdc, transparent: true, opacity: 0.58 }),
+      new THREE.LineBasicMaterial({ color: 0x9affdc, transparent: true, opacity: 0.3 }),
     );
     sceneGroup.add(route);
   }
 
-  const cameraSphere = new THREE.SphereGeometry(0.115, 12, 10);
+  const cameraSphere = new THREE.SphereGeometry(0.065, 12, 10);
   const cameraUp = new THREE.Vector3(0, 1, 0);
+  const cameraPalette = [0xf4dfaa, 0x93ffe0, 0x9bbcff, 0xffa7b8, 0xd3a8ff, 0xffc18b];
   result.cameras.forEach((capture, index) => {
     const location = cameraPositions[index];
-    const color = index === 0 ? 0xf4dfaa : 0x93ffe0;
+    const color = cameraPalette[index % cameraPalette.length];
     const marker = new THREE.Mesh(cameraSphere, new THREE.MeshBasicMaterial({ color, toneMapped: false }));
     marker.position.copy(location);
     marker.userData.frameIndex = capture.index;
@@ -271,10 +283,10 @@ function fitAndDrawResult(result, frames) {
       -capture.rotation[2][2],
     ).normalize();
     const arrow = new THREE.Mesh(
-      new THREE.ConeGeometry(0.075, 0.28, 4),
+      new THREE.ConeGeometry(0.042, 0.16, 4),
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7 }),
     );
-    arrow.position.copy(location).addScaledVector(cameraDirection, 0.18);
+    arrow.position.copy(location).addScaledVector(cameraDirection, 0.09);
     arrow.quaternion.setFromUnitVectors(cameraUp, cameraDirection);
     arrow.userData.frameIndex = capture.index;
     sceneGroup.add(arrow);
@@ -299,13 +311,20 @@ function fitAndDrawResult(result, frames) {
   currentResult = result;
   currentFrames = frames;
   exportButton.hidden = false;
+  surfaceToggleButton.hidden = !surfaceMesh;
+  surfaceToggleButton.setAttribute('aria-pressed', 'false');
+  surfaceToggleButton.setAttribute('aria-label', 'Pokaži grobo mrežo');
+  surfaceToggleLabel.textContent = 'Pokaži mrežo';
   welcomeCard.classList.toggle('is-reconstructed', result.faces.length >= 40);
   statusLabel.textContent = '3D REKONSTRUKCIJA JE PRIPRAVLJENA';
   mediaCount.innerHTML = `POGLEDI <span class="count-separator">/</span> <b>${String(result.connectedFrames).padStart(2, '0')}</b>`;
   worldReadout.textContent = `${result.points.length.toLocaleString('sl-SI')} 3D TOČK · ${result.faces.length.toLocaleString('sl-SI')} PLOSKVI`;
-  showToast(result.faces.length < 40
-    ? 'Rekonstrukcija je redka — dodaj več prekrivajočih se pogledov. Merilo ni metrično.'
-    : `${result.points.length.toLocaleString('sl-SI')} 3D točk je v grobi mreži · merilo ni metrično.`, 5600);
+  const summary = result.faces.length === 0
+    ? 'Točkovni oblak je zelo redek; mreže ni bilo mogoče sestaviti. Dodaj več prekrivajočih se pogledov.'
+    : result.faces.length < 40
+      ? 'Rekonstrukcija je redka — dodaj več prekrivajočih se pogledov. Grobo mrežo lahko vklopiš zgoraj.'
+      : `${result.points.length.toLocaleString('sl-SI')} 3D točk. Grobo mrežo lahko po želji vklopiš zgoraj. Merilo ni metrično.`;
+  showToast(summary, 6500);
 }
 
 function frameCanvasFromSource(source, name, sourceKind = 'image') {
@@ -576,6 +595,15 @@ function downloadPly() {
 }
 
 exportButton.addEventListener('click', downloadPly);
+surfaceToggleButton.addEventListener('click', () => {
+  if (!surfaceMesh) return;
+  surfaceVisible = !surfaceVisible;
+  surfaceMesh.visible = surfaceVisible;
+  surfaceToggleButton.setAttribute('aria-pressed', String(surfaceVisible));
+  surfaceToggleLabel.textContent = surfaceVisible ? 'Skrij mrežo' : 'Pokaži mrežo';
+  surfaceToggleButton.setAttribute('aria-label', surfaceVisible ? 'Skrij grobo mrežo' : 'Pokaži grobo mrežo');
+  surfaceToggleButton.title = surfaceVisible ? 'Skrij grobo triangulirano mrežo' : 'Pokaži grobo triangulirano mrežo';
+});
 
 function isFileDrag(event) {
   return event.dataTransfer && Array.from(event.dataTransfer.types ?? []).includes('Files');
@@ -706,7 +734,7 @@ function moveCamera(deltaSeconds) {
   const direction = new THREE.Vector3();
   const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  const speed = movementKeys.has('shift') ? 9 : 4.7;
+  const speed = movementKeys.has('shift') ? 7 : 3.2;
   if (movementKeys.has('w') || movementKeys.has('arrowup')) direction.add(forward);
   if (movementKeys.has('s') || movementKeys.has('arrowdown')) direction.sub(forward);
   if (movementKeys.has('d') || movementKeys.has('arrowright')) direction.add(right);
