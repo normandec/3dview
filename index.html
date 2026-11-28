@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d12" />
+    <meta name="description" content="Sfera spremeni tvoje fotografije in videe v prostor, po katerem se lahko sprehodiš." />
+    <title>Sfera — tvoj medijski prostor</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="world" aria-label="Interaktivni 3D prostor">
+      <canvas id="world-canvas" aria-label="3D prostor za raziskovanje"></canvas>
+      <div class="world-vignette" aria-hidden="true"></div>
+      <div class="world-grain" aria-hidden="true"></div>
+
+      <div class="app-shell">
+        <header class="topbar">
+          <a class="brand" href="#" aria-label="Sfera — domov">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-width="1.2" opacity=".46" />
+                <ellipse cx="18" cy="18" rx="6.5" ry="13" stroke="currentColor" stroke-width="1.2" />
+                <path d="M5.5 18h25M8.7 10.5h18.6M8.7 25.5h18.6" stroke="currentColor" stroke-width="1.1" opacity=".72" />
+                <circle cx="26.3" cy="10.8" r="2.1" fill="#A7FFE4" />
+              </svg>
+            </span>
+            <span class="brand-name">SFERA</span>
+            <span class="brand-divider"></span>
+            <span class="brand-caption">SPATIAL STUDIO</span>
+          </a>
+
+          <div class="world-status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="status-label">PROSTOR JE PRIPRAVLJEN</span>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="reset-view" class="icon-button" type="button" title="Ponastavi pogled" aria-label="Ponastavi pogled">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.4 11.5a7.7 7.7 0 1 1 .9 4.1M4.4 5.5v6h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l2.7 1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="header-upload" class="button button-primary header-upload" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Dodaj medije</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-ui">
+          <section class="welcome-card" aria-labelledby="hero-title">
+            <div class="eyebrow"><span class="eyebrow-line"></span><span>IZ SPOMINOV V PROSTOR</span></div>
+            <h1 id="hero-title">Tvoj svet.<br /><span>Nov pogled.</span></h1>
+            <p class="hero-copy">Združi fotografije in videe v živo 3D okolje. Vstopi vanj, obrni se in razišči vsak kotiček.</p>
+
+            <button id="dropzone" class="dropzone" type="button" aria-label="Izberi fotografije ali videe oziroma jih spusti sem">
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none"><path d="M14 18V5m0 0L9.5 9.5M14 5l4.5 4.5M6 17.5v3A1.5 1.5 0 0 0 7.5 22h13a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="drop-copy">
+                <strong id="drop-title">Spusti datoteke sem</strong>
+                <span id="drop-subtitle">ali <span class="text-link">izberi iz naprave</span></span>
+              </span>
+              <span class="drop-arrow" aria-hidden="true">↗</span>
+            </button>
+
+            <div class="format-row">
+              <span class="format-label">FOTOGRAFIJE IN VIDEO</span>
+              <span class="format-types">JPG · PNG · MP4 · MOV</span>
+            </div>
+
+            <div class="card-bottom">
+              <div class="privacy-note"><span class="lock-icon" aria-hidden="true">⌑</span><span>Datoteke ostanejo v tvojem brskalniku.</span></div>
+              <div id="media-count" class="media-count" aria-live="polite">DEMO PROSTOR <span class="count-separator">/</span> <b>06</b></div>
+            </div>
+          </section>
+        </main>
+
+        <aside id="inspector" class="inspector" aria-live="polite" aria-hidden="true">
+          <div class="inspector-topline"><span>SPOMIN V PROSTORU</span><button id="close-inspector" type="button" class="inspector-close" aria-label="Zapri podrobnosti">×</button></div>
+          <div id="inspector-preview" class="inspector-preview"></div>
+          <p id="inspector-kind" class="inspector-kind"></p>
+          <h2 id="inspector-name" class="inspector-name"></h2>
+          <p id="inspector-detail" class="inspector-detail"></p>
+          <div class="inspector-rule"></div>
+          <p class="inspector-hint"><span class="hint-dot"></span> Medij je del tvojega 3D prostora.</p>
+        </aside>
+
+        <footer class="bottom-ui">
+          <div class="world-readout"><span class="readout-dot"></span><span id="world-readout">DEMO SVET</span><span class="readout-separator">·</span><span id="position-readout">0, 0, 0</span></div>
+          <div class="movement-hint" aria-label="Kontrole za premikanje">
+            <span class="hint-item"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span class="hint-label">premik</span></span>
+            <span class="hint-divider hint-desktop-only"></span>
+            <span class="hint-item hint-desktop-only"><span class="keycap">Q</span><span class="keycap">E</span><span class="hint-label">višina</span></span>
+            <span class="hint-divider"></span>
+            <span class="hint-item"><span class="mouse-glyph" aria-hidden="true"><span></span></span><span class="hint-label">povleci za pogled</span></span>
+            <span class="hint-divider hint-desktop-only"></span>
+            <span class="hint-item hint-desktop-only"><span class="scroll-glyph" aria-hidden="true">↕</span><span class="hint-label">kolesce za globino</span></span>
+          </div>
+          <div class="compass" title="Sever" aria-hidden="true"><span id="compass-needle"></span><span class="compass-north">N</span><span class="compass-center"></span></div>
+        </footer>
+      </div>
+
+      <div id="drag-overlay" class="drag-overlay" aria-hidden="true">
+        <div class="drag-overlay-card"><span class="drag-orbit" aria-hidden="true">✳</span><strong>Spusti v svoj svet</strong><span>Fotografije in videi bodo postali del prostora.</span></div>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="processing" class="processing" aria-live="polite" aria-hidden="true">
+        <span class="processing-spinner" aria-hidden="true"></span><span id="processing-label">Sestavljam tvoj prostor …</span>
+      </div>
+      <input id="file-input" type="file" accept="image/*,video/*" multiple hidden />
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
